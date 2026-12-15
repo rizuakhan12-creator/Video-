@@ -1,0 +1,36 @@
+name: Check Facebook Page
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && vars.EMERGENCY_STOP != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Verify Page identity without publishing
+        env:
+          PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import http.client
+          import json
+          import os
+          import sys
+
+          page = os.environ["PAGE_ID"].strip()
+          token = os.environ["PAGE_TOKEN"].strip()
+          if not page.isascii() or not page.isdigit() or not token:
+              sys.exit("Configure FACEBOOK_PAGE_ID and FACEBOOK_PAGE_ACCESS_TOKEN in Actions secrets.")
+          try:
+              conn = http.client.HTTPSConnection("graph.facebook.com", timeout=15)
+              conn.request("GET", "/v27.0/me?fields=id", headers={"Authorization": "OAuth " + token})
+              response = conn.getresponse()
+              data = json.loads(response.read())
+              if response.status != 200 or data.get("id") != page:
+                  sys.exit("Page verification failed. Check the target Page, token type and expiration.")
+          except Exception:
+              sys.exit("Could not check Meta. No post was attempted.")
+          print("Page identity verified. Publishing permissions still require owner verification.")
+          PY
