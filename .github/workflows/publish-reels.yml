@@ -1,0 +1,52 @@
+name: Review Reels
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Numeric generation run ID
+        type: string
+        required: true
+      decision:
+        type: choice
+        description: Publishing shares publicly on the configured Facebook Page
+        options: [reject, publish-approved-video]
+        required: true
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fantasy-studio
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main' && vars.EMERGENCY_STOP != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      JOB_ID: ${{ inputs.job }}
+      MODE: ${{ inputs.decision }}
+      STUDIO_SYNC: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - id: lookup
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          key=os.environ['JOB_ID']
+          assert key.isdecimal()
+          job=next(j for j in json.load(open('data/history.json'))['jobs'] if j['id']==key)
+          print('download='+str(not job.get('video_id') and os.environ['MODE']!='reject').lower())
+          PY
+      - uses: actions/download-artifact@v4
+        if: steps.lookup.outputs.download == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.job }}
+          name: reel-${{ inputs.job }}
+          path: output
+      - run: python -m app.main
+        env:
+          META_CONFIRMED: ${{ vars.META_CONFIRMED }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}

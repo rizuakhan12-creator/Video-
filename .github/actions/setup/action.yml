@@ -1,0 +1,16 @@
+name: Studio prerequisites
+description: Install CPU renderer and load durable job state
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y ffmpeg fonts-noto-core espeak-ng
+        python -m pip install -r requirements.txt
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        python -m app.state

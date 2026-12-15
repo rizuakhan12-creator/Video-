@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1116">
+<meta name="referrer" content="no-referrer">
+<title>Fantasy Nature AI Studio</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#a4f1c7"/><path d="M5 24L14 9L20 20L24 14L30 24Z" fill="#112621"/><circle cx="23" cy="9" r="3" fill="#112621"/></svg>Fantasy Nature <span>AI Studio</span></div>
+<nav><a href="#overview">Overview</a><a href="#history">History</a><a href="#health">Health</a></nav></header>
+<main id="overview">
+<section class="hero">
+<small>REELS &nbsp; / &nbsp; STUDIO OVERVIEW</small>
+<h1>Fantasy Nature</h1>
+<p id="next">Loading schedule…</p>
+<div class="controls"><a data-path="actions/workflows/generate-reels.yml" class="primary">＋ Generate reel ↗</a><a data-path="actions/workflows/publish-reels.yml">Review queue ↗</a></div>
+</section>
+<p id="notice" role="status"></p>
+<div id="stats"></div>
+<div class="grid"><section id="history"><h2>Video history</h2><div id="list"></div></section>
+<aside><section id="health"><h2>System health</h2><dl></dl></section>
+<section><h2>Automation</h2><p id="policy"></p><div class="links"><a data-path="edit/main/config/settings.json">Edit generation settings ↗</a><a data-path="settings/variables/actions">Publishing &amp; emergency stop ↗</a><a data-path="edit/main/.github/workflows/generate-reels.yml">Edit posting schedule ↗</a><a data-path="actions">Actions logs &amp; retries ↗</a></div></section></aside></div>
+<footer>All controls open GitHub. Sign in with repository access to make changes. Times in India Standard Time.<p id="updated"></p></footer>
+</main>
+<script src="app.js"></script>
+</html>

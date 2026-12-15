@@ -1,0 +1,7 @@
+{
+ "voice":"female","pitch":48,"rate":150,"volume":1,
+ "music":true,"subtitles":true,"approval":true,
+ "daily":2,"monthly":62,"images":8,"api_daily":26,"api_monthly":800,
+ "retention":2,"provider":"cloudflare","style":"emerald and amber sunrise",
+ "categories":["impossible waterfalls","floating mountains","magical forests","giant glowing trees","hidden paradise islands","futuristic natural landscapes","bioluminescent forests","underwater worlds","mountains above clouds","secret valleys","fantasy wildlife","mysterious caves","crystal rivers","giant flowers","enchanted lakes","dreamlike natural phenomena"]
+}

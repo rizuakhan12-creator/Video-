@@ -1,0 +1,72 @@
+name: Generate Reels
+on:
+  schedule:
+    - cron: '30 7 * * *'
+    - cron: '30 13 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [test, dry-run, preview-only, generate-only, automatic]
+        default: test
+        required: true
+      topic:
+        description: Optional public fantasy topic
+        type: string
+      voice:
+        type: choice
+        options: [female, male]
+      duration:
+        type: choice
+        options: ['60', '30', '15']
+      style:
+        description: Optional visual style
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: fantasy-studio
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main' && vars.EMERGENCY_STOP != 'true' && (github.event_name == 'workflow_dispatch' || vars.SCHEDULE_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      STUDIO_SYNC: 'true'
+      EMERGENCY_STOP: ${{ vars.EMERGENCY_STOP || 'false' }}
+      MODE: ${{ inputs.mode || 'automatic' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - id: retention
+        run: echo "days=$(python -c 'from app.state import settings; print(settings()["retention"])')" >> "$GITHUB_OUTPUT"
+      - name: Plan, voice, render and validate
+        env:
+          FREE_ONLY_CONFIRMED: ${{ vars.FREE_ONLY_CONFIRMED }}
+          PUBLIC_COVERS: ${{ vars.PUBLIC_COVERS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IMAGE_PROVIDER_API_KEY: ${{ secrets.IMAGE_PROVIDER_API_KEY }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          HF_DATASET: ${{ vars.HF_DATASET }}
+          TOPIC: ${{ inputs.topic }}
+          VOICE: ${{ inputs.voice }}
+          STYLE: ${{ inputs.style }}
+          SECONDS_VIDEO: ${{ inputs.duration || '60' }}
+        run: python -m app.main
+      - uses: actions/upload-artifact@v4
+        if: env.MODE != 'dry-run'
+        with:
+          name: reel-${{ github.run_id }}
+          path: output/
+          if-no-files-found: error
+          retention-days: ${{ steps.retention.outputs.days }}
+          compression-level: 0
+      - name: Publish only with explicit authorization
+        if: env.MODE == 'automatic' && vars.AUTO_PUBLISH == 'true' && vars.META_CONFIRMED == 'true'
+        env:
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          META_CONFIRMED: ${{ vars.META_CONFIRMED }}
+          AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
+        run: MODE=auto python -m app.main

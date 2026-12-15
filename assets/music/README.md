@@ -1,0 +1,1 @@
+For optional local music place ambient.wav and ambient.json here with license (Original or CC0), attribution and source fields. Only use music you can distribute publicly. The default synthesizes an original pad.
